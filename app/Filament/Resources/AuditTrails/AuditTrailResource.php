@@ -1,47 +1,44 @@
 <?php
 
-namespace App\Filament\Resources\AuditTrails\Tables;
+namespace App\Filament\Resources\AuditTrails;
 
-use Filament\Tables;
+use App\Filament\Resources\AuditTrails\Schemas\AuditTrailForm;
+use App\Filament\Resources\AuditTrails\Tables\AuditTrailsTable;
+use App\Models\AuditTrail;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use BackedEnum;
+use UnitEnum;
 
-class AuditTrailsTable
+class AuditTrailResource extends Resource
 {
-    public static function configure(Table $table): Table
+    protected static ?string $model = AuditTrail::class;
+
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
+
+    protected static string|UnitEnum|null $navigationGroup = 'QMS Management';
+
+    protected static ?string $navigationLabel = 'Audit Trail';
+
+    protected static ?string $modelLabel = 'Audit Trail';
+
+    protected static ?string $pluralModelLabel = 'Audit Trails';
+
+    public static function form(Schema $schema): Schema
     {
-        return $table
-            ->columns([
-                Tables\Columns\TextColumn::make('user.name')
-                    ->label('User')
-                    ->searchable()
-                    ->placeholder('System'),
+        return AuditTrailForm::configure($schema);
+    }
 
-                Tables\Columns\TextColumn::make('event')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'created' => 'success',
-                        'updated' => 'warning',
-                        'deleted' => 'danger',
-                        default => 'gray',
-                    })
-                    ->searchable(),
+    public static function table(Table $table): Table
+    {
+        return AuditTrailsTable::configure($table);
+    }
 
-                Tables\Columns\TextColumn::make('auditable_label')
-                    ->label('Record')
-                    ->searchable()
-                    ->placeholder('N/A'),
-
-                Tables\Columns\TextColumn::make('ip_address')
-                    ->label('IP Address'),
-
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Date & Time')
-                    ->dateTime()
-                    ->sortable(),
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->filters([])
-            ->recordActions([])
-            ->toolbarActions([]);
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListAuditTrails::route('/'),
+        ];
     }
 }
